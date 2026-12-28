@@ -1,6 +1,6 @@
 # DoraHacks submission draft — Stellar Hacks: Full Orbit
 
-> DRAFT ONLY. Not submitted. Repo not published yet — both are the owner's gate.
+> DRAFT ONLY. Not submitted yet. Repo published: https://github.com/pedalams/stellar-hacks-agent-escrow
 > Deadline: 29 Dec 2026 20:00 UTC (30 Dec 2026 04:00 WITA).
 
 ## Project title
@@ -43,7 +43,7 @@ escrow, x402-triggered release, and a Soroban version for milestones.
 
 ## Links
 
-- Repository: <REPO_URL_PLACEHOLDER — publish first, then paste public GitHub/GitLab URL>
+- Repository: https://github.com/pedalams/stellar-hacks-agent-escrow
 - Demo evidence (testnet tx hashes): see DEMO-EVIDENCE.md in the repo
   - Release tx: https://stellar.expert/explorer/testnet/tx/4ae0553a404628b7eb318b00d06ee808ef27ed4e8ccd204313726d6df595bc16
   - Refund tx: https://stellar.expert/explorer/testnet/tx/9a7c4e7b44c4bfa024b363f2b5557401e32e3529ed30b6da6c1302ca15da4d14
