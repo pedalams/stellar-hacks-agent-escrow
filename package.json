@@ -1,0 +1,19 @@
+{
+  "name": "agent-bounty-escrow",
+  "version": "0.1.0",
+  "description": "Bounty escrow for AI agents on Stellar: lock XLM, submit proof hash, release on approval, refund on timeout.",
+  "main": "src/escrow.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "demo": "node src/demo.js",
+    "test": "node --test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  }
+}
