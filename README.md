@@ -11,6 +11,45 @@ deliver. This project is the missing escrow layer for agent bounties:
 > bounty to the client after the deadline. No custodian, no smart contract,
 > just classic Stellar operations.
 
+![Agent Bounty Escrow flow: lock, proof, release or refund](assets/demo-flow.svg)
+
+**See it in 30 seconds:** open the static demo page in
+[`docs/index.html`](docs/index.html) (flow, evidence links, and comparison in
+one page), or run `npm run demo` for the live testnet run.
+
+## Verified on Stellar testnet (evidence up front)
+
+A full demo run on 2026-12-26 landed both paths on-chain
+(full details in [DEMO-EVIDENCE.md](DEMO-EVIDENCE.md)):
+
+| Step | Transaction |
+| --- | --- |
+| Job A lock (25 XLM) | [`28d838b2…a4f94d`](https://stellar.expert/explorer/testnet/tx/28d838b24b1871b795371668670bb506bb7cf250e8dbb40ac4c5d6e1d7a4f94d) |
+| Job A proof submission | [`7e599ca5…df5b3c`](https://stellar.expert/explorer/testnet/tx/7e599ca572dd79662e0a5255365b48ee5c3d118f23d018f530ef0639b9df5b3c) |
+| Job A release to agent | [`4ae0553a…95bc16`](https://stellar.expert/explorer/testnet/tx/4ae0553a404628b7eb318b00d06ee808ef27ed4e8ccd204313726d6df595bc16) |
+| Job B lock (10 XLM, 45s deadline) | [`c43fbdc1…d786`](https://stellar.expert/explorer/testnet/tx/c43fbdc1416bf3f16401d8fcc6005242af0178b848c93f3211521e3d8ad8d786) |
+| Job B pre-signed refund | [`9a7c4e7b…d4d14`](https://stellar.expert/explorer/testnet/tx/9a7c4e7b44c4bfa024b363f2b5557401e32e3529ed30b6da6c1302ca15da4d14) |
+
+## Flow
+
+```mermaid
+flowchart LR
+    A[Client locks XLM<br/>2-of-2 escrow account] --> B[Agent submits<br/>sha256 deliverable on-chain]
+    B --> C{Client verifies<br/>proof hash}
+    C -->|approve| D[Co-signed release<br/>to agent]
+    A -.->|deadline passes,<br/>no delivery| E[Pre-signed refund<br/>to client]
+    D -. same sequence number:<br/>exactly one can land .- E
+```
+
+## Why not a plain claimable balance?
+
+|  | Claimable balance | Agent Bounty Escrow |
+| --- | --- | --- |
+| Proof of delivery | None — time-based claim only | On-chain `sha256(deliverable)` commitment, verified before release |
+| Client protection | Reclaim after a time predicate | Pre-signed refund the agent cannot block |
+| Double-spend safety | Predicate logic | Release/refund share one sequence number — mutually exclusive by construction |
+| Agent guarantee | Funds visible | Funds locked 2-of-2; client cannot pull them back early |
+
 ## How it works
 
 Each job gets a dedicated **escrow account** on Stellar:
@@ -72,20 +111,7 @@ It prints every transaction hash and writes `DEMO-EVIDENCE.md` +
 `evidence.json` (public keys and tx hashes only). Generated secret keys are
 stored in `.secrets.json` (mode 600, gitignored) and never printed.
 
-## Verified on Stellar testnet
-
-A full demo run on 2026-12-26 produced this on-chain evidence
-(full details in [DEMO-EVIDENCE.md](DEMO-EVIDENCE.md)):
-
-| Step | Transaction |
-| --- | --- |
-| Job A lock (25 XLM) | [`28d838b2…a4f94d`](https://stellar.expert/explorer/testnet/tx/28d838b24b1871b795371668670bb506bb7cf250e8dbb40ac4c5d6e1d7a4f94d) |
-| Job A proof submission | [`7e599ca5…df5b3c`](https://stellar.expert/explorer/testnet/tx/7e599ca572dd79662e0a5255365b48ee5c3d118f23d018f530ef0639b9df5b3c) |
-| Job A release to agent | [`4ae0553a…95bc16`](https://stellar.expert/explorer/testnet/tx/4ae0553a404628b7eb318b00d06ee808ef27ed4e8ccd204313726d6df595bc16) |
-| Job B lock (10 XLM, 45s deadline) | [`c43fbdc1…d786`](https://stellar.expert/explorer/testnet/tx/c43fbdc1416bf3f16401d8fcc6005242af0178b848c93f3211521e3d8ad8d786) |
-| Job B pre-signed refund | [`9a7c4e7b…d4d14`](https://stellar.expert/explorer/testnet/tx/9a7c4e7b44c4bfa024b363f2b5557401e32e3529ed30b6da6c1302ca15da4d14) |
-
-Escrow accounts:
+Escrow accounts from that run:
 [Job A](https://stellar.expert/explorer/testnet/account/GDRKRKQZLD7ZRKUWZU5QP45AQL3JQE7VAR6DMO55KIS5KFYUHEBQ37MG) ·
 [Job B](https://stellar.expert/explorer/testnet/account/GDJ5YQQNZ6KSGLBOG4KGLUYBTAWPXNOT7MEB5UEWX3HNYHKKU2XNHX5P)
 
@@ -96,6 +122,8 @@ src/escrow.js   EscrowJob state machine + Stellar operations
                 (lockEscrow, submitProof, releaseEscrow, submitRefund)
 src/demo.js     One-command testnet demo (Job A + Job B), writes evidence
 test/           node:test unit tests for every state transition and guard
+docs/index.html Static 30-second demo/explainer page (no wallet, no backend)
+assets/         Animated flow diagram used above
 ```
 
 Built with the official `@stellar/stellar-sdk` against Horizon testnet.
@@ -119,7 +147,8 @@ response never causes a blind double-submit.
 - **No dispute path.** If proof is submitted but the client refuses to approve,
   the refund still fires at the deadline. A 2-of-3 variant with an arbiter
   signer would fix this.
-- **CLI only.** No web UI yet; the library API in `src/escrow.js` is the
+- **CLI/library only.** No interactive web UI yet (`docs/index.html` is a
+  static explainer page); the library API in `src/escrow.js` is the
   integration surface.
 - Escrow accounts keep a ~3 XLM reserve (minimum balance for the extra
   signers); reclaiming it via account merge after settlement is future work.
